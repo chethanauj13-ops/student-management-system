@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>College Dashboard</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            background: #f4f6f8;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .container {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .cards {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            width: 150px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        button {
+            padding: 8px 12px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        table {
+            margin: auto;
+            margin-top: 20px;
+            border-collapse: collapse;
+            width: 70%;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+
+        #mainPage {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="container" id="loginPage">
+    <h2>College Login</h2>
+    <input type="text" id="username" placeholder="Username"><br>
+    <input type="password" id="password" placeholder="Password"><br>
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div id="mainPage">
+    <header>
+        <h2>College Dashboard</h2>
+    </header>
+
+    <div class="container">
+
+        <!-- DASHBOARD CARDS -->
+        <div class="cards">
+            <div class="card">
+                <h3 id="totalStudents">0</h3>
+                <p>Total Students</p>
+            </div>
+
+            <div class="card">
+                <h3 id="totalCourses">0</h3>
+                <p>Courses</p>
+            </div>
+        </div>
+
+        <!-- FORM -->
+        <input type="text" id="name" placeholder="Student Name">
+        <input type="text" id="course" placeholder="Course">
+        <button onclick="addStudent()">Add Student</button>
+
+        <!-- TABLE -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Course</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="studentList"></tbody>
+        </table>
+
+    </div>
+</div>
+
+<script>
+
+// LOGIN
+function login() {
+    let user = document.getElementById("username").value.trim();
+    let pass = document.getElementById("password").value.trim();
+
+    if (user === "admin" && pass === "1234") {
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("mainPage").style.display = "block";
+        loadStudents();
+    } else {
+        alert("Invalid Login");
+    }
+}
+
+// ADD STUDENT
+function addStudent() {
+    let name = document.getElementById("name").value;
+    let course = document.getElementById("course").value;
+
+    if (name === "" || course === "") {
+        alert("Fill all fields");
+        return;
+    }
+
+    let students = JSON.parse(localStorage.getItem("students")) || [];
+    students.push({ name, course });
+
+    localStorage.setItem("students", JSON.stringify(students));
+
+    document.getElementById("name").value = "";
+    document.getElementById("course").value = "";
+
+    loadStudents();
+}
+
+// LOAD + UPDATE DASHBOARD
+function loadStudents() {
+    let students = JSON.parse(localStorage.getItem("students")) || [];
+    let table = document.getElementById("studentList");
+    table.innerHTML = "";
+
+    let courses = new Set();
+
+    students.forEach((s, i) => {
+        let row = table.insertRow();
+        row.insertCell(0).innerHTML = s.name;
+        row.insertCell(1).innerHTML = s.course;
+        row.insertCell(2).innerHTML =
+            `<button onclick="deleteStudent(${i})">Delete</button>`;
+
+        courses.add(s.course);
+    });
+
+    // DASHBOARD UPDATE
+    document.getElementById("totalStudents").innerText = students.length;
+    document.getElementById("totalCourses").innerText = courses.size;
+}
+
+// DELETE
+function deleteStudent(index) {
+    let students = JSON.parse(localStorage.getItem("students")) || [];
+    students.splice(index, 1);
+    localStorage.setItem("students", JSON.stringify(students));
+    loadStudents();
+}
+
+</script>
+
+</body>
+</html>
